@@ -7,8 +7,8 @@ export class PesquisaService {
   private licencasApi: Api;
 
   constructor(authorization: AuthorizationConfig, pesquisaApi: string, licencasApi: string) {
-    this.pesquisaApi = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, pesquisaApi);
-    this.licencasApi = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, licencasApi);
+    this.pesquisaApi = new Api(authorization, pesquisaApi);
+    this.licencasApi = new Api(authorization, licencasApi);
   }
 
   async carregarIdPesquisa(): Promise<any> {

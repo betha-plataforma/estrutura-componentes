@@ -1,5 +1,5 @@
 import { isNill } from '../utils/functions';
-import { Authorization, AuthorizationConfig } from './interfaces';
+import { AuthorizationConfig } from './interfaces';
 
 const UNAUTHORIZED_STATUS_CODE = 401;
 
@@ -19,16 +19,15 @@ export interface PaginationQueryParams {
 export class Api {
 
   constructor(
-    private authorization: Authorization,
-    private handleUnauthorizedAccess: () => Promise<void>,
+    private authorizationConfig: AuthorizationConfig,
     private baseUrl: string
   ) { }
 
   async request(method: string, path: string, retryUnauthorizedAccess: boolean = true): Promise<Response> {
     return await fetch(`${this.baseUrl}/${path}`, { method, headers: this.getHeaders() })
       .then(async response => {
-        if (response.status === UNAUTHORIZED_STATUS_CODE && retryUnauthorizedAccess && this.handleUnauthorizedAccess !== undefined) {
-          await this.handleUnauthorizedAccess();
+        if (response.status === UNAUTHORIZED_STATUS_CODE && retryUnauthorizedAccess && this.authorizationConfig.handleUnauthorizedAccess !== undefined) {
+          await this.authorizationConfig.handleUnauthorizedAccess();
           return await this.request(method, path, false);
         }
 
@@ -43,10 +42,11 @@ export class Api {
   private getHeaders(): Headers {
     const headers = new Headers();
 
-    headers.append('Authorization', 'bearer ' + this.authorization.accessToken);
+    const authorization = this.authorizationConfig.getAuthorization();
+    headers.append('Authorization', 'bearer ' + authorization.accessToken);
 
-    if (this.authorization.userAccess !== undefined) {
-      headers.append('User-Access', this.authorization.userAccess);
+    if (authorization.userAccess !== undefined) {
+      headers.append('User-Access', authorization.userAccess);
     }
 
     return headers;

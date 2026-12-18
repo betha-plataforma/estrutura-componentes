@@ -7,7 +7,7 @@ export class UtilitariosService {
   private api: Api;
 
   constructor(authorization: AuthorizationConfig, utilitariosHost: string) {
-    this.api = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, utilitariosHost);
+    this.api = new Api(authorization, utilitariosHost);
   }
 
   /**

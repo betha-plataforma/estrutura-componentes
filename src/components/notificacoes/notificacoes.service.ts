@@ -6,7 +6,7 @@ export class NotificacoesService {
   private api: Api;
 
   constructor(authorization: AuthorizationConfig, notificacoesApi: string) {
-    this.api = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, notificacoesApi);
+    this.api = new Api(authorization, notificacoesApi);
   }
 
   async buscar(params: PaginationQueryParams = { offset: 0, limit: 20 }): Promise<any> {

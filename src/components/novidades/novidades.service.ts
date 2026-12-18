@@ -8,7 +8,7 @@ export class NovidadesService {
 
   constructor(authorization: AuthorizationConfig, novidadesApi: string) {
     this.authorization = authorization;
-    this.api = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, novidadesApi);
+    this.api = new Api(authorization, novidadesApi);
   }
 
   async buscar(): Promise<any> {

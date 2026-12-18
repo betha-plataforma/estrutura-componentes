@@ -6,7 +6,7 @@ export class LicencasService {
   private licencasApi: Api;
 
   constructor(authorization: AuthorizationConfig, licencasApi: string) {
-    this.licencasApi = new Api(authorization.getAuthorization(), authorization.handleUnauthorizedAccess, licencasApi);
+    this.licencasApi = new Api(authorization, licencasApi);
   }
 
   async carregarAtendimento(): Promise<any> {

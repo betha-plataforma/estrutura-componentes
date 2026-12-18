@@ -99,7 +99,7 @@ export class MarcaProduto implements ComponentInterface {
     this.isApiIndisponivel = false;
 
     const authorization = this.authorization.getAuthorization();
-    const UserAccountsApi = new Api(authorization, this.authorization.handleUnauthorizedAccess, `${this.getUserAccountsApi()}/api`);
+    const UserAccountsApi = new Api(this.authorization, `${this.getUserAccountsApi()}/api`);
 
     const promise = UserAccountsApi.request('GET', `access/${authorization.accessId}/systems`)
       .then(res => res.json())

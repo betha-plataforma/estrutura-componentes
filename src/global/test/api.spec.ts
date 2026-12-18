@@ -54,7 +54,7 @@ describe('Api', () => {
 
       const baseUrl = 'https://site.com';
       const apiEndpoint = 'api/v1/tests';
-      const siteApi = new Api({ accessToken }, () => Promise.resolve(), baseUrl);
+      const siteApi = new Api(authorization, baseUrl);
       await siteApi .request('GET', apiEndpoint) .then(res => res.json());
 
       expect(fetchMock).toBeCalledTimes(1);
@@ -69,23 +69,26 @@ describe('Api', () => {
     it('deve retentar ao receber 401', async () => {
       fetchResponseStatus = 401;
 
-      const authorization = getMockAuthorization();
-      const { accessToken } = authorization.getAuthorization();
+      let accessToken = 'expired-token';
+      const authorization = {
+        getAuthorization: () => ({ accessToken }),
+        handleUnauthorizedAccess: jest.fn().mockImplementation(() => {
+          accessToken = 'refreshed-token';
+          fetchResponseStatus = 200;
+          return Promise.resolve();
+        })
+      };
 
       const baseUrl = 'https://site.com';
       const apiEndpoint = 'api/v1/tests';
-
-      const handleUnauthorizedAccess = jest.fn().mockImplementation(() => {
-        fetchResponseStatus = 200;
-        return Promise.resolve();
-      });
-
-      const siteApi = new Api({ accessToken }, handleUnauthorizedAccess, baseUrl);
+      const siteApi = new Api(authorization, baseUrl);
       const response = await siteApi.request('GET', apiEndpoint).then(res => res.json());
 
       expect(response).not.toBeNull();
       expect(fetchMock).toBeCalledTimes(2);
-      expect(handleUnauthorizedAccess).toBeCalledTimes(1);
+      expect(authorization.handleUnauthorizedAccess).toBeCalledTimes(1);
+      expect(fetchMock.mock.calls[0][1].headers._values).toEqual([['Authorization', 'bearer expired-token']]);
+      expect(fetchMock.mock.calls[1][1].headers._values).toEqual([['Authorization', 'bearer refreshed-token']]);
     });
 
   });
